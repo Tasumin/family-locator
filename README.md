@@ -7,6 +7,11 @@ Free and open source. Works with **iPhone and Android** through the free [OwnTra
 **Setting up, or something not working?** The **[troubleshooting and setup guide](docs/troubleshooting.md)** covers setup links, phones that stop reporting, jumpy locations, alerts, iPhone Find My, units and language.
 
 <p align="center">
+  <a href="images/family-locator-demo.mp4"><img src="images/demo-preview.gif" width="100%" alt="Family Locator in action: the family map and following a drive live"></a>
+  <br><sub>▶ <a href="images/family-locator-demo.mp4">Watch the 40-second video</a></sub>
+</p>
+
+<p align="center">
   <img src="images/hero.jpg" width="49%" alt="Family Locator overview">
   <img src="images/security.jpg" width="49%" alt="Family Locator security">
 </p>
@@ -42,6 +47,9 @@ Free and open source. Works with **iPhone and Android** through the free [OwnTra
   <img src="images/crash.jpg" width="32%" alt="Crash check">
   <img src="images/setup.jpg" width="32%" alt="Easy setup">
   <img src="images/security.jpg" width="32%" alt="Security">
+</p>
+<p align="center">
+  <img src="images/findmy.jpg" width="32%" alt="iPhone Find My backup">
 </p>
 
 ## How private is it?

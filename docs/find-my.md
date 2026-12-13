@@ -17,6 +17,12 @@ or types their Apple password. Only the person being located needs an iPhone; th
 | Crash check | while OwnTracks runs | no |
 | Trips and live follow | exact while OwnTracks runs, rougher otherwise | rougher (checked about once a minute while moving) |
 
+<p align="center">
+  <img src="../images/screens/findmy_signin.jpg" width="30%" alt="They sign in to their own Apple Account">
+  <img src="../images/screens/findmy_code.jpg" width="30%" alt="They type Apple's code">
+  <img src="../images/screens/findmy_pick.jpg" width="30%" alt="They pick their iPhone">
+</p>
+
 ## Set it up
 
 **Adding someone new:** tap **Add person**. Under **How to find them**:
