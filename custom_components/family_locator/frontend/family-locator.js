@@ -722,6 +722,7 @@
       this._hidden = [];      // people an admin hid from the map (from Family Locator)
       this._meReady = false;
       this._followTrail = false;
+      this._focusDone = false; // the card's focus: option is applied once, then back means everyone
       this._sig = '';
     }
     set hass(h) {
@@ -883,6 +884,26 @@
       this._follow = false;
       this._followTrail = false;
       this._refresh(true);
+    }
+
+    // focus: person.x in the card config opens the card on that person, as if they were tapped,
+    // so one dashboard view per person (each excluding everyone else) is not needed. Applied once:
+    // going back shows everyone, and later updates do not pull the card back to the focused person.
+    // Only someone this card would show anyway (not excluded, hidden or outside this login's
+    // permissions) can be focused; until they appear, the card stays on everyone and keeps trying,
+    // since their tracker may load after the card.
+    _applyFocus(persons) {
+      const focus = this._config.focus;
+      if (this._focusDone || !focus || this._person || !persons.includes(focus)) return;
+      this._focusDone = true;
+      this._panel = 'trips';
+      this._person = focus;
+      this._trip = null;
+      this._followTrail = false;
+      this._follow = this._tapFollows();
+      if (this._follow) this._watch(focus);
+      if (this._canHist(focus)) this._ensureHist(focus, true);
+      this._draw(true);
     }
 
     _sideClick(e) {
@@ -1524,6 +1545,7 @@
       const persons = everyone.filter((p) => this._canSee(p));
       this._persons = persons;
       if (this._person && !persons.includes(this._person)) { this._person = null; this._panel = 'people'; this._trip = null; }
+      this._applyFocus(persons);
       this._root.querySelectorAll('.hours button').forEach((b) => b.classList.toggle('on', +b.dataset.h === this._hours));
       this._root.querySelectorAll('.modes button').forEach((b) => b.classList.toggle('on', b.dataset.m === this._mode));
       for (const p of persons) if (this._canHist(p)) this._ensureHist(p, false);

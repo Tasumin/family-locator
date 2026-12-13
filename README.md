@@ -116,6 +116,8 @@ layout: auto            # auto: map on top with lists underneath when the card i
                         #   side by side when wider; or stacked / side to always use one
 units: auto             # auto (follows Home Assistant), metric (km/h, km) or imperial (mph, miles)
 language: auto          # auto (each user's Home Assistant language) or de, es, fr, it, nl, pt, pl, sv, da, nb, fi, cs, en
+focus: person.mum       # open the card on this person (map centred on them, their trips listed);
+                        # the back arrow still returns to everyone
 exclude:                # people never shown on this card
   - person.mqtt
 trackers:               # other trackers to show on the map, e.g. Traccar or a car tracker
