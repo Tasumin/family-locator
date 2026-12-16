@@ -80,3 +80,23 @@ async def test_the_regular_refresh_doesnt_show_a_late_point_either(hass):
     await hass.async_block_till_done()
     after = hass.states.get(trk)
     assert after.state == "not_home" and after.last_updated == before.last_updated
+
+
+async def test_tracker_catches_up_when_the_replay_reaches_the_present(hass):
+    fl, mid = await _setup(hass, "Late Rae")
+    trk = f"device_tracker.{DOMAIN}_{mid}"
+    now = time.time()
+
+    await _point(hass, fl, mid, HOME, now - 3 * 3600)
+    before = hass.states.get(trk)
+    for i in range(10):  # still late: held back
+        await _point(hass, fl, mid, AWAY, now - 3600 + i * 60)
+    assert hass.states.get(trk).last_updated == before.last_updated
+
+    await _point(hass, fl, mid, AWAY, now - 240)  # the last saved-up point, 4 minutes late: on time
+    caught_up = hass.states.get(trk)
+    assert caught_up.state == "not_home"
+    assert caught_up.last_updated > before.last_updated
+    assert caught_up.attributes["last_seen"].startswith(
+        time.strftime("%Y-%m-%dT%H:%M", time.gmtime(int(now - 240)))
+    )
