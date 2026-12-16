@@ -26,6 +26,7 @@ from .const import (
     STATUS_PHONE_DEAD,
     STATUS_WAITING,
 )
+from .device_tracker import live_attributes
 from .hub import FamilyLocator, member_device_info
 from .i18n import tr
 
@@ -180,7 +181,9 @@ class MemberStatus(SensorEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
+        # Status, last checked, charging and the drive home live here, not on the tracker (see device_tracker.py).
         return {
+            **live_attributes(self._fl, self._mid),
             "label": self._label,
             "since": datetime.fromtimestamp(self._since, dt_util.UTC).isoformat() if self._since else None,
         }

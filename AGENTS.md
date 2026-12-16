@@ -98,6 +98,13 @@ of the buttons as they appear in the card.
 When you stop, add a short entry at the top of this list. Say what you did, which branch or pull request it's
 on, what's unfinished, and anything the next agent must know.
 
+- 2026-12-15 (Claude, for contributor lewisfab): a person with both Family Locator's tracker and the Home
+  Assistant app's stayed Home on a trip OwnTracks missed. Home Assistant counts every write of a pushed tracker as
+  an update (`force_update`), and the tracker is written every 30 s, so its old position always looked newest.
+  `MemberTracker.force_update` is now False, and status/last_checked/charging/motion/mode/watching/drive_home_* moved
+  to the Status sensor (`live_attributes`); the card puts them back on the tracker in `flView`. Branch
+  `lewisfab:tracker-only-moves-with-location`. `CARD_VERSION` and CHANGELOG left for Jonathan; worth a changelog
+  line for people whose automations read those attributes from the tracker.
 - 2026-12-15 (Claude): 0.8.4 on branch v0.8.4: iPhone "Location off" is recognised (OwnTracks sends the permission as
   text, not a number) and clears on a newer position. OwnTracks only sends its status when asked, and a phone with
   location off sends nothing to reply to, so it can't be detected every time.

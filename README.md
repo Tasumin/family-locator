@@ -312,7 +312,9 @@ actions:
 
 Both are admin-only when a person runs them from the dashboard; automations and scripts can always use them.
 
-Each person also gets a `device_tracker.family_locator_<name>` entity (with status, speed, battery, drive time home and more), a phone battery sensor and a status sensor (`sensor.family_locator_<name>_status`). You can use them anywhere in Home Assistant.
+Each person also gets a `device_tracker.family_locator_<name>` entity (their position, with speed, heading and when it was last seen), a phone battery sensor and a status sensor (`sensor.family_locator_<name>_status`). You can use them anywhere in Home Assistant.
+
+The tracker only changes when a new position comes in, so a person who also has the Home Assistant app's tracker follows whichever one really has the newest position. Everything that changes without a new position is on the status sensor: `status`, `last_checked`, `charging`, `motion`, `mode`, `watching`, `drive_home_miles` and `drive_home_minutes`. If an automation of yours read one of these from the `device_tracker`, read it from `sensor.family_locator_<name>_status` instead.
 
 Speeds and distances follow your Home Assistant unit system (**Settings → System → General**), so metric homes see km/h and km. Anyone can change that just for themselves in the card: **⋮ → Settings → Units**.
 

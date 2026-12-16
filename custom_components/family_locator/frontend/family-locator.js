@@ -169,21 +169,35 @@
     }
     return Object.assign(Object.create(Object.getPrototypeOf(h)), h, { states: thingsCache.out });
   };
+  const FL_LIVE = ['status', 'mode', 'watching', 'connected', 'motion', 'last_checked', 'charging', 'drive_home_miles', 'drive_home_minutes'];
   const flView = (h) => {
     if (!h || !h.states) return h;
     if (flCache.src === h.states && flCache.key === flOwnersKey) return flCache.out === h.states ? h : Object.assign(Object.create(Object.getPrototypeOf(h)), h, { states: flCache.out });
     const states = h.states;
     let out = null;
-    for (const [id, st] of Object.entries(states)) {
+    // Status, "last checked", charging and the drive home are on each member's Status sensor, so the tracker only
+    // changes with a new position (Home Assistant's person goes with the most recently updated tracker). Put them
+    // back on the tracker here, so the rest of the card reads them where it always has.
+    for (const tid of Object.keys(states)) {
+      if (!tid.startsWith('device_tracker.family_locator_')) continue;
+      const ss = states['sensor.' + tid.slice('device_tracker.'.length) + '_status'];
+      if (!ss || !ss.attributes || ss.attributes.status === undefined) continue;
+      const live = {};
+      for (const k of FL_LIVE) if (ss.attributes[k] !== undefined) live[k] = ss.attributes[k];
+      out = out || Object.assign({}, states);
+      out[tid] = Object.assign({}, states[tid], { attributes: Object.assign(live, states[tid].attributes) });
+    }
+    const S = out || states;
+    for (const [id, st] of Object.entries(S)) {
       if (!id.startsWith('person.')) continue;
       const dts = st.attributes.device_trackers || [];
       const own = flOwners[id];
-      const list = own && states[own] && !dts.includes(own) ? [own, ...dts] : dts;
-      const fl = list.find((t) => t.startsWith('device_tracker.') && states[t] && (t.startsWith('device_tracker.family_locator_') || states[t].attributes.member_id) && states[t].attributes.latitude != null);
+      const list = own && S[own] && !dts.includes(own) ? [own, ...dts] : dts;
+      const fl = list.find((t) => t.startsWith('device_tracker.') && S[t] && (t.startsWith('device_tracker.family_locator_') || S[t].attributes.member_id) && S[t].attributes.latitude != null);
       if (list === dts && (!fl || st.attributes.source === fl)) continue;
       out = out || Object.assign({}, states);
       if (!fl) { out[id] = Object.assign({}, st, { attributes: Object.assign({}, st.attributes, { device_trackers: list }) }); continue; }
-      const ft = states[fl];
+      const ft = S[fl];
       out[id] = Object.assign({}, st, {
         state: ft.state,
         last_updated: ft.last_updated,
