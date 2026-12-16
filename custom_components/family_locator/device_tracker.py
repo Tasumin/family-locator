@@ -7,6 +7,7 @@ from typing import Any
 
 from homeassistant.components.device_tracker import SourceType, TrackerEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_LATITUDE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -109,4 +110,22 @@ class MemberTracker(TrackerEntity):
         if self._mid not in self._fl.members:
             self.hass.async_create_task(self.async_remove(force_remove=True))
             return
+        if self._late_point_over_shown_position():
+            return
         self.async_write_ha_state()
+
+    def _late_point_over_shown_position(self) -> bool:
+        """True when the newest point arrived late (backfilled) and the tracker already shows a position.
+
+        A phone that couldn't reach Home Assistant sends what it saved up when it reconnects, oldest first and
+        sometimes hours late. Each of those points is newer than the one before, so it became the tracker's
+        position, and every write counts as a fresh update. A person goes with the most recently updated GPS
+        tracker, so hours-old points kept beating the Home Assistant app's real, current position: a person who
+        had left stayed Home, and a trip that was over flipped them Away again. Late points still go into
+        history, trips and the card. They just don't move the tracker. The next on-time point does.
+        """
+        p = self._p
+        if not p or not p.get("backfilled"):
+            return False
+        shown = self.hass.states.get(self.entity_id)
+        return shown is not None and shown.attributes.get(ATTR_LATITUDE) is not None
